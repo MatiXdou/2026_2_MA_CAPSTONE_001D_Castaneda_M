@@ -60,7 +60,8 @@ namespace PRV.Web.Controllers
             }
             catch (Exception ex)
             {
-                return BadRequest(ex.Message);
+                //return BadRequest(ex.Message);
+                return BadRequest("Empresa ya se encuentra registrada.");
             }
         }
 

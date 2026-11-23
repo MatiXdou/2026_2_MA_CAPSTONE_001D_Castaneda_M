@@ -27,13 +27,30 @@
             </button>
         </div>
 
-
         <!-- Contenedor principal -->
         <div class="card shadow-sm">
 
-            <!-- Buscador -->
+            <!-- Marcador y buscador -->
             <div class="card-body border-bottom">
 
+                <!-- MARCADOR MÍNIMO -->
+                <div class="mb-3" style="max-width: 250px;">
+
+                    <label for="ddlMarcadorMinimo" class="form-label">
+                        Marcador mínimo de stock
+                    </label>
+
+                    <select id="ddlMarcadorMinimo" class="form-select">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5" selected>5</option>
+                    </select>
+
+                </div>
+
+                <!-- BUSCADOR -->
                 <div class="input-group" style="max-width: 500px;">
 
                     <span class="input-group-text">
@@ -49,14 +66,12 @@
 
             </div>
 
-
             <!-- Tabla -->
             <div class="table-responsive">
 
                 <table class="table table-hover align-middle mb-0">
 
                     <thead class="table-light">
-
                         <tr>
                             <th>ID</th>
                             <th>Nombre</th>
@@ -67,9 +82,7 @@
                             <th>Estado</th>
                             <th class="text-end">Acciones</th>
                         </tr>
-
                     </thead>
-
 
                     <tbody id="cuerpoProductos">
 
@@ -109,13 +122,11 @@
                                 </td>
 
                                 <td class="text-end">
-
                                     <button type="button"
                                             class="btn btn-sm btn-outline-primary btn-editar"
                                             title="Editar">
                                         ✏️
                                     </button>
-
                                 </td>
 
                             </tr>
@@ -127,16 +138,13 @@
 
             </div>
 
-
             <!-- Pie -->
             <div class="card-footer bg-white text-muted">
                 @Model.Count productos registrados
             </div>
 
         </div>
-
     </div>
-
 
 
     <!-- ============================= -->
@@ -146,7 +154,6 @@
          style="display:none;">
 
         <div class="mb-4">
-
             <h2 class="mb-1"
                 id="lblTituloFormulario">
                 Nuevo producto
@@ -155,18 +162,14 @@
             <p class="text-muted mb-0">
                 Ingrese los datos del producto
             </p>
-
         </div>
 
-
         <div class="card shadow-sm">
-
             <div class="card-body">
 
                 <form id="formProducto">
 
                     <div class="row">
-
 
                         <!-- NOMBRE -->
                         <div class="col-md-6 mb-3">
@@ -183,7 +186,6 @@
 
                         </div>
 
-
                         <!-- DESCRIPCIÓN -->
                         <div class="col-md-6 mb-3">
 
@@ -194,10 +196,9 @@
 
                             <input type="text"
                                    class="form-control"
-                                   id="txtDescripcion" />
+                                   id="txtDescripcion" required  />
 
                         </div>
-
 
                         <!-- PRECIO NORMAL -->
                         <div class="col-md-6 mb-3">
@@ -210,11 +211,10 @@
                             <input type="number"
                                    class="form-control"
                                    id="txtPrecioVenta"
-                                   min="0"
+                                   min="1"
                                    required />
 
                         </div>
-
 
                         <!-- PRECIO MAYORISTA -->
                         <div class="col-md-6 mb-3">
@@ -227,11 +227,10 @@
                             <input type="number"
                                    class="form-control"
                                    id="txtPrecioMayorista"
-                                   min="0"
+                                   min="1"
                                    required />
 
                         </div>
-
 
                         <!-- STOCK -->
                         <div class="col-md-6 mb-3">
@@ -244,11 +243,10 @@
                             <input type="number"
                                    class="form-control"
                                    id="txtStock"
-                                   min="0"
+                                   min="1"
                                    required />
 
                         </div>
-
 
                         <!-- ESTADO -->
                         <div class="col-md-6 mb-3">
@@ -273,13 +271,9 @@
 
                         </div>
 
-
                     </div>
 
-
-                    <!-- ============================= -->
                     <!-- BOTONES -->
-                    <!-- ============================= -->
                     <div class="d-flex justify-content-end gap-2">
 
                         <button type="button"
@@ -298,18 +292,26 @@
                 </form>
 
             </div>
-
         </div>
-
     </div>
 
 </div>
 
+<!-- ESTILO DEL CÍRCULO ROJO -->
+<style>
+    .alerta-stock {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        margin-left: 8px;
+        background-color: #dc3545;
+        border-radius: 50%;
+        vertical-align: middle;
+    }
+</style>
 
 @section Scripts {
-
     <script src="~/js/producto.js"
             asp-append-version="true">
     </script>
-
 }

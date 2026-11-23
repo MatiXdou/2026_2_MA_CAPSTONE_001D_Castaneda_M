@@ -1,4 +1,5 @@
-﻿document.addEventListener("DOMContentLoaded", function () {
+﻿
+document.addEventListener("DOMContentLoaded", function () {
 
     // ==========================================
     // PANELES
@@ -38,10 +39,69 @@
     const txtStock = document.getElementById("txtStock");
     const ddlEstado = document.getElementById("ddlEstado");
 
+    const ddlMarcadorMinimo = document.getElementById("ddlMarcadorMinimo");
+
 
     // null = nuevo producto
     // fila = producto que se está editando
     let filaEditando = null;
+
+
+    // ==========================================
+    // MARCADOR MÍNIMO DE STOCK
+    // ==========================================
+    function actualizarAlertasStock() {
+
+        const minimo = parseInt(ddlMarcadorMinimo.value);
+
+        const filas = cuerpoProductos.querySelectorAll("tr");
+
+        filas.forEach(function (fila) {
+
+            const celdaStock = fila.cells[5];
+
+            if (!celdaStock) {
+                return;
+            }
+
+            const stock = parseInt(celdaStock.textContent.trim());
+
+            // Quitar alerta anterior
+            const alertaAnterior =
+                celdaStock.querySelector(".indicador-stock");
+
+            if (alertaAnterior) {
+                alertaAnterior.remove();
+            }
+
+            // Mostrar círculo rojo y texto Bajo
+            if (stock < minimo) {
+
+                const indicador = document.createElement("span");
+                indicador.className = "indicador-stock";
+
+                const circulo = document.createElement("span");
+                circulo.className = "alerta-stock";
+
+                const texto = document.createElement("span");
+                texto.className = "text-danger fw-semibold ms-1";
+                texto.textContent = "Bajo";
+
+                indicador.appendChild(circulo);
+                indicador.appendChild(texto);
+
+                celdaStock.appendChild(indicador);
+            }
+
+        });
+    }
+
+
+    // Actualizar al cambiar el marcador
+    ddlMarcadorMinimo.addEventListener("change", actualizarAlertasStock);
+
+    // Mostrar alertas al cargar la página
+    actualizarAlertasStock();
 
 
     // ==========================================
@@ -86,6 +146,49 @@
         const valorPrecioMayorista = parseInt(txtPrecioMayorista.value);
         const valorStock = parseInt(txtStock.value);
         const valorEstado = ddlEstado.value;
+
+
+
+        if (valorNombre === "") {
+            alert("Debe ingresar el nombre del producto.");
+            txtNombre.focus();
+            return;
+        }
+
+        if (valorDescripcion === "") {
+            alert("Debe ingresar la descripción del producto.");
+            txtDescripcion.focus();
+            return;
+        }
+
+        if (!Number.isInteger(valorPrecioVenta) || valorPrecioVenta <= 0) {
+            alert("El precio normal debe ser mayor que cero.");
+            txtPrecioVenta.focus();
+            return;
+        }
+
+        if (!Number.isInteger(valorPrecioMayorista) || valorPrecioMayorista <= 0) {
+            alert("El precio mayorista debe ser mayor que cero.");
+            txtPrecioMayorista.focus();
+            return;
+        }
+
+        if (!Number.isInteger(valorStock) || valorStock < 0) {
+            alert("El stock debe ser cero o mayor.");
+            txtStock.focus();
+            return;
+        }
+
+
+        if (valorPrecioMayorista > valorPrecioVenta) {
+
+            alert("El precio mayorista no puede ser mayor al precio normal.");
+
+            txtPrecioMayorista.focus();
+            return;
+        }
+
+
 
         let claseEstado = "bg-success";
 
@@ -135,6 +238,7 @@
 
             celdas[1].textContent = valorNombre;
             celdas[2].textContent = valorDescripcion;
+
             celdas[3].textContent =
                 "$" + valorPrecioVenta.toLocaleString("es-CL");
 
@@ -221,6 +325,10 @@
         }
 
 
+        // Actualizar alertas después de guardar o modificar
+        actualizarAlertasStock();
+
+
         formProducto.reset();
         filaEditando = null;
 
@@ -262,8 +370,9 @@
                     .replaceAll(",", "")
                     .trim();
 
+            // Obtener solo el número, sin el texto Bajo
             txtStock.value =
-                celdas[5].textContent.trim();
+                parseInt(celdas[5].textContent.trim());
 
             ddlEstado.value =
                 celdas[6].textContent.trim();
@@ -275,6 +384,7 @@
             panelFormularioProducto.style.display = "block";
         }
     });
+
 
     // ==========================================
     // BUSCAR PRODUCTO

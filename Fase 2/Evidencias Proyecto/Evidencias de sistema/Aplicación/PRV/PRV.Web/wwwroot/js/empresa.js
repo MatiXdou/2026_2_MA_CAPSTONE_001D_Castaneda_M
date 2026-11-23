@@ -84,6 +84,42 @@
         const valorEmailAdministrador = txtEmailAdministrador.value.trim();
         const valorEstado = ddlEstado.value;
 
+
+
+        if (valorRut === "" || !validarRut(valorRut)) {
+
+            txtRut.classList.add("is-invalid");
+
+            alert(valorRut === ""
+                ? "Debe ingresar el RUT de la empresa."
+                : "El RUT ingresado no es válido.");
+
+            txtRut.focus();
+            return;
+        }
+
+        txtRut.classList.remove("is-invalid");
+
+
+        if (valorRazonSocial === "") {
+            alert("Debe ingresar la Razón Social.");
+            txtRazonSocial.focus();
+            return;
+        }
+
+        if (valorDireccion === "") {
+            alert("Debe ingresar la Dirección.");
+            txtDireccion.focus();
+            return;
+        }
+
+        if (valorNombreAdministrador === "") {
+            alert("Debe ingresar el Nombre del Administrador.");
+            txtNombreAdministrador.focus();
+            return;
+        }
+
+
         let claseEstado = "bg-success";
 
         if (valorEstado === "Inactiva") {
@@ -270,20 +306,25 @@
 // VALIDAR RUT AL SALIR DEL CAMPO
 // ==========================================
 
+
 document.getElementById("txtRut").addEventListener("blur", function () {
 
     const rut = this.value.trim();
 
     if (rut === "") {
+        this.classList.remove("is-invalid");
         return;
     }
 
     if (!validarRut(rut)) {
-        alert("El RUT ingresado no es válido.");
-        this.value = "";
+        this.classList.add("is-invalid");
+    }
+    else {
+        this.classList.remove("is-invalid");
     }
 
 });
+
 
 
 function validarRut(rut) {

@@ -145,6 +145,19 @@ document.getElementById("btnContinuar").addEventListener("click", function () {
             alert("Complete todos los datos para solicitar ser cliente mayorista.");
             return;
         }
+
+
+        // Validar RUT antes de continuar
+        if (!validarRut(valorRut)) {
+
+            alert("El RUT ingresado no es válido.");
+
+            document.getElementById("rut").classList.add("is-invalid");
+            document.getElementById("rut").focus();
+
+            return;
+        }
+
     }
 
     // -----------------------------------------------------
@@ -310,20 +323,21 @@ document.getElementById("btnContinuar").addEventListener("click", function () {
 // VALIDAR RUT AL SALIR DEL foco
 // =========================================================
 
+
 document.getElementById("rut").addEventListener("blur", function () {
 
     const rut = this.value.trim();
 
-  
-
-
     if (rut === "") {
+        this.classList.remove("is-invalid");
         return;
     }
 
     if (!validarRut(rut)) {
-        alert("El RUT ingresado no es válido.");
-        this.value = "";
+        this.classList.add("is-invalid");
+    }
+    else {
+        this.classList.remove("is-invalid");
     }
 
 });
