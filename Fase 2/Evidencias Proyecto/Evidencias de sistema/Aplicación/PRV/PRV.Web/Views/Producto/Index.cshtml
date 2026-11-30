@@ -30,47 +30,48 @@
         <!-- Contenedor principal -->
         <div class="card shadow-sm">
 
-            <!-- Marcador y buscador -->
+            <!-- Marcador, impresión y buscador -->
             <div class="card-body border-bottom">
 
-                <!-- MARCADOR MÍNIMO -->
-                <div class="mb-3" style="max-width: 250px;">
+                <!-- MARCADOR MÍNIMO Y BOTÓN PDF -->
+                <div class="d-flex flex-wrap align-items-end gap-3 mb-3">
 
-                    <label for="ddlMarcadorMinimo" class="form-label">
-                        Marcador mínimo de stock
-                    </label>
+                    <div style="width: 250px; max-width: 100%;">
+                        <label for="ddlMarcadorMinimo" class="form-label">
+                            Marcador mínimo de stock
+                        </label>
 
-                    <select id="ddlMarcadorMinimo" class="form-select">
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5" selected>5</option>
-                    </select>
+                        <select id="ddlMarcadorMinimo" class="form-select">
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                            <option value="5" selected>5</option>
+                        </select>
+                    </div>
+
+                    <button type="button"
+                            id="btnImprimirProductos"
+                            class="btn btn-outline-primary">
+                        🖨️ Listado Bajo Mínimo
+                    </button>
 
                 </div>
 
                 <!-- BUSCADOR -->
                 <div class="input-group" style="max-width: 500px;">
-
-                    <span class="input-group-text">
-                        🔍
-                    </span>
-
+                    <span class="input-group-text">🔍</span>
                     <input type="text"
                            class="form-control"
                            id="txtBuscarProducto"
                            placeholder="Buscar producto..." />
-
                 </div>
 
             </div>
 
             <!-- Tabla -->
             <div class="table-responsive">
-
                 <table class="table table-hover align-middle mb-0">
-
                     <thead class="table-light">
                         <tr>
                             <th>ID</th>
@@ -85,42 +86,25 @@
                     </thead>
 
                     <tbody id="cuerpoProductos">
-
                         @foreach (var producto in Model)
                         {
                             <tr>
-
                                 <td>@producto.IdProducto</td>
-
                                 <td>@producto.Nombre</td>
-
                                 <td>@producto.Descripcion</td>
-
-                                <td>
-                                    $@producto.PrecioVenta.ToString("N0")
-                                </td>
-
-                                <td>
-                                    $@producto.PrecioMayorista.ToString("N0")
-                                </td>
-
+                                <td>$@producto.PrecioVenta.ToString("N0")</td>
+                                <td>$@producto.PrecioMayorista.ToString("N0")</td>
                                 <td>@producto.Stock</td>
-
                                 <td>
                                     @if (producto.Estado == "Activo")
                                     {
-                                        <span class="badge bg-success">
-                                            Activo
-                                        </span>
+                                        <span class="badge bg-success">Activo</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-secondary">
-                                            Inactivo
-                                        </span>
+                                        <span class="badge bg-secondary">Inactivo</span>
                                     }
                                 </td>
-
                                 <td class="text-end">
                                     <button type="button"
                                             class="btn btn-sm btn-outline-primary btn-editar"
@@ -128,169 +112,104 @@
                                         ✏️
                                     </button>
                                 </td>
-
                             </tr>
                         }
-
                     </tbody>
-
                 </table>
-
             </div>
 
             <!-- Pie -->
             <div class="card-footer bg-white text-muted">
                 @Model.Count productos registrados
             </div>
-
         </div>
     </div>
-
 
     <!-- ============================= -->
     <!-- FORMULARIO PRODUCTO -->
     <!-- ============================= -->
-    <div id="panelFormularioProducto"
-         style="display:none;">
+    <div id="panelFormularioProducto" style="display:none;">
 
         <div class="mb-4">
-            <h2 class="mb-1"
-                id="lblTituloFormulario">
-                Nuevo producto
-            </h2>
-
-            <p class="text-muted mb-0">
-                Ingrese los datos del producto
-            </p>
+            <h2 class="mb-1" id="lblTituloFormulario">Nuevo producto</h2>
+            <p class="text-muted mb-0">Ingrese los datos del producto</p>
         </div>
 
         <div class="card shadow-sm">
             <div class="card-body">
-
                 <form id="formProducto">
-
                     <div class="row">
-
                         <!-- NOMBRE -->
                         <div class="col-md-6 mb-3">
-
-                            <label for="txtNombre"
-                                   class="form-label">
-                                Nombre
-                            </label>
-
+                            <label for="txtNombre" class="form-label">Nombre</label>
                             <input type="text"
                                    class="form-control"
                                    id="txtNombre"
                                    required />
-
                         </div>
 
                         <!-- DESCRIPCIÓN -->
                         <div class="col-md-6 mb-3">
-
-                            <label for="txtDescripcion"
-                                   class="form-label">
-                                Descripción
-                            </label>
-
+                            <label for="txtDescripcion" class="form-label">Descripción</label>
                             <input type="text"
                                    class="form-control"
-                                   id="txtDescripcion" required  />
-
+                                   id="txtDescripcion"
+                                   required />
                         </div>
 
                         <!-- PRECIO NORMAL -->
                         <div class="col-md-6 mb-3">
-
-                            <label for="txtPrecioVenta"
-                                   class="form-label">
-                                Precio normal
-                            </label>
-
+                            <label for="txtPrecioVenta" class="form-label">Precio normal</label>
                             <input type="number"
                                    class="form-control"
                                    id="txtPrecioVenta"
                                    min="1"
                                    required />
-
                         </div>
 
                         <!-- PRECIO MAYORISTA -->
                         <div class="col-md-6 mb-3">
-
-                            <label for="txtPrecioMayorista"
-                                   class="form-label">
-                                Precio mayorista
-                            </label>
-
+                            <label for="txtPrecioMayorista" class="form-label">Precio mayorista</label>
                             <input type="number"
                                    class="form-control"
                                    id="txtPrecioMayorista"
                                    min="1"
                                    required />
-
                         </div>
 
                         <!-- STOCK -->
                         <div class="col-md-6 mb-3">
-
-                            <label for="txtStock"
-                                   class="form-label">
-                                Stock
-                            </label>
-
+                            <label for="txtStock" class="form-label">Stock</label>
                             <input type="number"
                                    class="form-control"
                                    id="txtStock"
                                    min="1"
                                    required />
-
                         </div>
 
                         <!-- ESTADO -->
                         <div class="col-md-6 mb-3">
-
-                            <label for="ddlEstado"
-                                   class="form-label">
-                                Estado
-                            </label>
-
-                            <select class="form-select"
-                                    id="ddlEstado">
-
-                                <option value="Activo">
-                                    Activo
-                                </option>
-
-                                <option value="Inactivo">
-                                    Inactivo
-                                </option>
-
+                            <label for="ddlEstado" class="form-label">Estado</label>
+                            <select class="form-select" id="ddlEstado">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
                             </select>
-
                         </div>
-
                     </div>
 
                     <!-- BOTONES -->
                     <div class="d-flex justify-content-end gap-2">
-
                         <button type="button"
                                 class="btn btn-secondary"
                                 id="btnCancelarProducto">
                             Cancelar
                         </button>
-
                         <button type="submit"
                                 class="btn btn-primary">
                             Guardar cambios
                         </button>
-
                     </div>
-
                 </form>
-
             </div>
         </div>
     </div>
@@ -311,7 +230,5 @@
 </style>
 
 @section Scripts {
-    <script src="~/js/producto.js"
-            asp-append-version="true">
-    </script>
+    <script src="~/js/producto.js" asp-append-version="true"></script>
 }

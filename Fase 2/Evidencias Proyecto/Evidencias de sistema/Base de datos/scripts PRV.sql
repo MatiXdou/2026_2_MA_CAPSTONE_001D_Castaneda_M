@@ -1,12 +1,12 @@
 USE [PRV_BD]
 GO
-/****** Object:  UserDefinedTableType [dbo].[TipoDetalleCompra]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  UserDefinedTableType [dbo].[TipoDetalleCompra]    Script Date: 30-11-2026 5:25:04 ******/
 CREATE TYPE [dbo].[TipoDetalleCompra] AS TABLE(
 	[IdProducto] [bigint] NOT NULL,
 	[Cantidad] [int] NOT NULL
 )
 GO
-/****** Object:  Table [dbo].[Detalle_Venta]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Table [dbo].[Detalle_Venta]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -24,7 +24,7 @@ CREATE TABLE [dbo].[Detalle_Venta](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Empresa]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Table [dbo].[Empresa]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -48,7 +48,7 @@ CREATE TABLE [dbo].[Empresa](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Producto]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Table [dbo].[Producto]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -69,7 +69,7 @@ CREATE TABLE [dbo].[Producto](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Rol]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Table [dbo].[Rol]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -89,7 +89,7 @@ CREATE TABLE [dbo].[Rol](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Usuario]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Table [dbo].[Usuario]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -118,7 +118,7 @@ CREATE TABLE [dbo].[Usuario](
 )WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
 ) ON [PRIMARY]
 GO
-/****** Object:  Table [dbo].[Venta]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Table [dbo].[Venta]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -130,6 +130,7 @@ CREATE TABLE [dbo].[Venta](
 	[Estado] [varchar](20) NOT NULL,
 	[Observacion] [varchar](500) NULL,
 	[IdUsuario] [bigint] NOT NULL,
+	[FechaAnulacion] [datetime] NULL,
  CONSTRAINT [PK_Venta] PRIMARY KEY CLUSTERED 
 (
 	[IdVenta] ASC
@@ -138,7 +139,7 @@ CREATE TABLE [dbo].[Venta](
 GO
 SET ANSI_PADDING ON
 GO
-/****** Object:  Index [UQ_Usuario_Empresa_Rut]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  Index [UQ_Usuario_Empresa_Rut]    Script Date: 30-11-2026 5:25:04 ******/
 CREATE UNIQUE NONCLUSTERED INDEX [UQ_Usuario_Empresa_Rut] ON [dbo].[Usuario]
 (
 	[IdEmpresa] ASC,
@@ -214,12 +215,11 @@ ALTER TABLE [dbo].[Venta]  WITH CHECK ADD  CONSTRAINT [CK_Venta_Total] CHECK  ((
 GO
 ALTER TABLE [dbo].[Venta] CHECK CONSTRAINT [CK_Venta_Total]
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Empresa_Crear]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Empresa_Crear]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-
 CREATE PROCEDURE [dbo].[sp_Empresa_Crear]
     @Rut VARCHAR(12),
     @RazonSocial VARCHAR(150),
@@ -234,6 +234,27 @@ AS
 BEGIN
 
     SET NOCOUNT ON;
+
+    -- Normalizar el RUT solo cuando tenga valor.
+    IF @Rut IS NOT NULL
+    BEGIN
+        SET @Rut = REPLACE(@Rut, '.', '');
+    END
+
+    /* =========================================
+       VALIDAR RUT EMPRESA
+       ========================================= */
+
+    IF EXISTS
+    (
+        SELECT 1
+        FROM dbo.Empresa
+        WHERE Rut = @Rut
+    )
+    BEGIN
+        THROW 50001, 'Ya existe una empresa registrada con este RUT.', 1;
+    END;
+
 
     BEGIN TRY
 
@@ -266,7 +287,7 @@ BEGIN
         );
 
 
-        /* Obtener IdEmpresa recién creada */
+        /* Obtener IdEmpresa reciÃ©n creada */
 
         DECLARE @IdEmpresa BIGINT;
 
@@ -316,7 +337,7 @@ BEGIN
 
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Empresa_Editar]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Empresa_Editar]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -337,6 +358,12 @@ AS
 BEGIN
 
     SET NOCOUNT ON;
+
+        -- Normalizar el RUT solo cuando tenga valor.
+    IF @Rut IS NOT NULL
+    BEGIN
+        SET @Rut = REPLACE(@Rut, '.', '');
+    END
 
     BEGIN TRY
 
@@ -359,15 +386,58 @@ BEGIN
 
 
         /* =========================================
-           EDITAR ADMINISTRADOR
+           ADMINISTRADOR
            ========================================= */
 
-        UPDATE dbo.Usuario
-        SET
-            Nombre = @NombreAdministrador,
-            Email = @EmailAdministrador
-        WHERE IdEmpresa = @IdEmpresa
-          AND IdRol = 2;
+        IF EXISTS
+        (
+            SELECT 1
+            FROM dbo.Usuario
+            WHERE IdEmpresa = @IdEmpresa
+              AND IdRol = 2
+        )
+        BEGIN
+
+            /* Administrador existe: editar */
+
+            UPDATE dbo.Usuario
+            SET
+                Nombre = @NombreAdministrador,
+                Email = @EmailAdministrador,
+                Estado = @Estado
+            WHERE IdEmpresa = @IdEmpresa
+              AND IdRol = 2;
+
+        END
+        ELSE
+        BEGIN
+
+            /* Administrador no existe: crear */
+
+            INSERT INTO dbo.Usuario
+            (
+                Nombre,
+                Email,
+                PasswordHash,
+                TipoCliente,
+                Estado,
+                FechaRegistro,
+                IdEmpresa,
+                IdRol
+            )
+            VALUES
+            (
+                @NombreAdministrador,
+                @EmailAdministrador,
+                'demo',
+                NULL,
+                1,
+                GETDATE(),
+                @IdEmpresa,
+                2
+            );
+
+        END
 
 
         COMMIT TRANSACTION;
@@ -385,7 +455,7 @@ BEGIN
 
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Empresa_Eliminar]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Empresa_Eliminar]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -401,12 +471,13 @@ BEGIN
     WHERE IdEmpresa = @IdEmpresa;
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Empresa_Listar]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Empresa_Listar]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
-CREATE PROCEDURE [dbo].[sp_Empresa_Listar]
+
+CREATE   PROCEDURE [dbo].[sp_Empresa_Listar]
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -420,30 +491,127 @@ BEGIN
         E.Direccion,
         E.Estado,
         E.FechaRegistro,
-
         U.Nombre AS NombreAdministrador,
         U.Email AS EmailAdministrador
-
     FROM dbo.Empresa E
-
     LEFT JOIN dbo.Usuario U
         ON U.IdEmpresa = E.IdEmpresa
        AND U.IdRol = 2
-
     ORDER BY E.IdEmpresa;
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Producto_ListarPorEmpresa]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Producto_Crear]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [dbo].[sp_Producto_ListarPorEmpresa]
+CREATE   PROCEDURE [dbo].[sp_Producto_Crear]
+    @Nombre VARCHAR(150),
+    @Descripcion VARCHAR(500),
+    @PrecioVenta NUMERIC(18,0),
+    @PrecioMayorista NUMERIC(18,0),
+    @Stock INT,
+    @Estado VARCHAR(20),
     @IdEmpresa BIGINT
 AS
 BEGIN
+    SET NOCOUNT ON;
 
+    INSERT INTO dbo.Producto
+    (
+        Nombre,
+        Descripcion,
+        PrecioVenta,
+        PrecioMayorista,
+        Stock,
+        Estado,
+        FechaRegistro,
+        IdEmpresa
+    )
+    VALUES
+    (
+        @Nombre,
+        @Descripcion,
+        @PrecioVenta,
+        @PrecioMayorista,
+        @Stock,
+        @Estado,
+        GETDATE(),
+        @IdEmpresa
+    );
+
+    SELECT CAST(SCOPE_IDENTITY() AS BIGINT);
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Producto_Editar]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Producto_Editar]
+    @IdProducto BIGINT,
+    @Nombre VARCHAR(150),
+    @Descripcion VARCHAR(500),
+    @PrecioVenta NUMERIC(18,0),
+    @PrecioMayorista NUMERIC(18,0),
+    @Stock INT,
+    @Estado VARCHAR(20),
+    @IdEmpresa BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Producto
+    SET
+        Nombre = @Nombre,
+        Descripcion = @Descripcion,
+        PrecioVenta = @PrecioVenta,
+        PrecioMayorista = @PrecioMayorista,
+        Stock = @Stock,
+        Estado = @Estado
+    WHERE IdProducto = @IdProducto
+      AND IdEmpresa = @IdEmpresa;
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Producto_ListarMantenedor]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Producto_ListarMantenedor]
+    @IdEmpresa BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        IdProducto,
+        Nombre,
+        Descripcion,
+        PrecioVenta,
+        PrecioMayorista,
+        Stock,
+        Estado,
+        FechaRegistro,
+        IdEmpresa
+    FROM dbo.Producto
+    WHERE IdEmpresa = @IdEmpresa
+    ORDER BY IdProducto ASC;
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Producto_ListarPorEmpresa]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Producto_ListarPorEmpresa]
+    @IdEmpresa BIGINT
+AS
+BEGIN
     SET NOCOUNT ON;
 
     SELECT
@@ -460,10 +628,32 @@ BEGIN
     WHERE IdEmpresa = @IdEmpresa
       AND Estado = 'Activo'
     ORDER BY Nombre;
-
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Usuario_BuscarPorEmailEmpresa]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_AprobarMayorista]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Usuario_AprobarMayorista]
+    @IdUsuario BIGINT,
+    @IdEmpresa BIGINT,
+    @PasswordHash VARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Usuario
+    SET
+        TipoCliente = 'Mayorista',
+        PasswordHash = @PasswordHash
+    WHERE IdUsuario = @IdUsuario
+      AND IdEmpresa = @IdEmpresa
+      AND TipoCliente = 'Solicitante';
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_BuscarPorEmailEmpresa]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -494,7 +684,86 @@ BEGIN
       AND IdEmpresa = @IdEmpresa;
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Usuario_Crear]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_BuscarPorId]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Usuario_BuscarPorId]
+    @IdUsuario BIGINT,
+    @IdEmpresa BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        IdUsuario,
+        Nombre,
+        Email,
+        Rut,
+        Telefono,
+        Direccion,
+        PasswordHash,
+        TipoCliente,
+        Estado,
+        FechaRegistro,
+        IdEmpresa,
+        IdRol
+    FROM dbo.Usuario
+    WHERE IdUsuario = @IdUsuario
+      AND IdEmpresa = @IdEmpresa;
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_BuscarPorIdUsuario]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_Usuario_BuscarPorIdUsuario]
+    @IdUsuario BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        IdUsuario,
+        Nombre,
+        Email,
+        PasswordHash,
+        Estado,
+        IdEmpresa,
+        IdRol
+    FROM dbo.Usuario
+    WHERE IdUsuario = @IdUsuario
+      AND Estado = 1;
+END;
+
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_CambiarClave]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE PROCEDURE [dbo].[sp_Usuario_CambiarClave]
+    @IdUsuario BIGINT,
+    @PasswordHash VARCHAR(255)
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    UPDATE dbo.Usuario
+    SET PasswordHash = @PasswordHash
+    WHERE IdUsuario = @IdUsuario
+      AND Estado = 1;
+
+    SELECT @@ROWCOUNT AS Resultado;
+END;
+
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_Crear]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -514,6 +783,12 @@ CREATE PROCEDURE [dbo].[sp_Usuario_Crear]
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    -- Normalizar el RUT solo cuando tenga valor.
+    IF @Rut IS NOT NULL
+    BEGIN
+        SET @Rut = REPLACE(@Rut, '.', '');
+    END
 
     IF EXISTS
     (
@@ -567,7 +842,74 @@ BEGIN
     END
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Usuario_ValidarClave]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_ListarSolicitantes]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Usuario_ListarSolicitantes]
+    @IdEmpresa BIGINT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    SELECT
+        IdUsuario,
+        Nombre,
+        Email,
+        Rut,
+        Telefono,
+        Direccion,
+        TipoCliente,
+        Estado,
+        IdEmpresa,
+        IdRol
+    FROM dbo.Usuario
+    WHERE IdEmpresa = @IdEmpresa
+      AND TipoCliente = 'Solicitante'
+      AND Estado = 1
+    ORDER BY IdUsuario;
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_ValidarAccesoAdministracion]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+
+
+CREATE   PROCEDURE [dbo].[sp_Usuario_ValidarAccesoAdministracion]
+    @Email VARCHAR(254),
+    @PasswordHash VARCHAR(255)
+AS
+BEGIN
+
+    SET NOCOUNT ON;
+
+    SELECT
+        IdUsuario,
+        Nombre,
+        Email,
+        Rut,
+        Telefono,
+        Direccion,
+        PasswordHash,
+        TipoCliente,
+        Estado,
+        FechaRegistro,
+        IdEmpresa,
+        IdRol
+    FROM dbo.Usuario
+    WHERE Email = @Email
+      AND PasswordHash COLLATE Latin1_General_100_CS_AS = @PasswordHash
+      AND Estado = 1
+      AND IdRol IN (1, 2);
+
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Usuario_ValidarClave]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
@@ -590,18 +932,180 @@ BEGIN
     FROM dbo.Usuario
     WHERE Email = @Email
       AND IdEmpresa = @IdEmpresa
-      AND PasswordHash = @PasswordHash
+      AND PasswordHash COLLATE Latin1_General_100_CS_AS = @PasswordHash
       AND TipoCliente = 'Mayorista'
       AND Estado = 1;
 END;
 GO
-/****** Object:  StoredProcedure [dbo].[sp_Venta_Pagar]    Script Date: 20/09/2026 19:45:41 ******/
+/****** Object:  StoredProcedure [dbo].[sp_Venta_Anular]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+/* =========================================================
+   VENTA - ANULAR
+   Cambia la venta a Anulada y devuelve el stock
+   ========================================================= */
+
+CREATE PROCEDURE [dbo].[sp_Venta_Anular]
+    @IdVenta BIGINT,
+    @IdEmpresa BIGINT
+AS
+BEGIN
+
+    SET NOCOUNT ON;
+
+    BEGIN TRY
+
+        BEGIN TRANSACTION;
+
+
+        /* =========================================
+           VALIDAR VENTA
+           ========================================= */
+
+        IF NOT EXISTS
+        (
+            SELECT 1
+            FROM dbo.Venta V
+
+            INNER JOIN dbo.Usuario U
+                ON U.IdUsuario = V.IdUsuario
+
+            WHERE V.IdVenta = @IdVenta
+              AND U.IdEmpresa = @IdEmpresa
+              AND V.Estado = 'Confirmada'
+        )
+        BEGIN
+            THROW 50001, 'La venta no existe o ya fue anulada.', 1;
+        END;
+
+
+        /* =========================================
+           DEVOLVER PRODUCTOS AL STOCK
+           ========================================= */
+
+        UPDATE P
+        SET P.Stock = P.Stock + D.Cantidad
+
+        FROM dbo.Producto P
+
+        INNER JOIN dbo.Detalle_Venta D
+            ON D.IdProducto = P.IdProducto
+
+        WHERE D.IdVenta = @IdVenta
+          AND P.IdEmpresa = @IdEmpresa;
+
+
+        /* =========================================
+           ANULAR VENTA
+           ========================================= */
+
+        UPDATE dbo.Venta
+        SET Estado = 'Anulada',
+        FechaAnulacion = GETDATE()
+        WHERE IdVenta = @IdVenta;
+
+
+        COMMIT TRANSACTION;
+
+    END TRY
+
+    BEGIN CATCH
+
+        IF @@TRANCOUNT > 0
+            ROLLBACK TRANSACTION;
+
+        THROW;
+
+    END CATCH;
+
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Venta_Consultar]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+/* =========================================================
+   VENTA - CONSULTAR POR EMPRESA Y RANGO DE FECHAS
+   ========================================================= */
+
+CREATE PROCEDURE [dbo].[sp_Venta_Consultar]
+    @IdEmpresa BIGINT,
+    @FechaDesde DATE,
+    @FechaHasta DATE
+AS
+BEGIN
+
+    SET NOCOUNT ON;
+
+    SELECT
+        V.IdVenta,
+        V.FechaVenta,
+        U.Nombre AS Cliente,
+        V.Estado,
+        V.Total,
+        V.FechaAnulacion
+    FROM dbo.Venta V
+
+    INNER JOIN dbo.Usuario U
+        ON U.IdUsuario = V.IdUsuario
+
+    WHERE U.IdEmpresa = @IdEmpresa
+      AND V.FechaVenta >= @FechaDesde
+      AND V.FechaVenta < DATEADD(DAY, 1, @FechaHasta)
+
+    ORDER BY V.FechaVenta DESC;
+
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Venta_ConsultarDetalle]    Script Date: 30-11-2026 5:25:04 ******/
 SET ANSI_NULLS ON
 GO
 SET QUOTED_IDENTIFIER ON
 GO
 
-CREATE PROCEDURE [dbo].[sp_Venta_Pagar]
+CREATE   PROCEDURE [dbo].[sp_Venta_ConsultarDetalle]
+    @IdVenta BIGINT,
+    @IdEmpresa BIGINT
+AS
+BEGIN
+
+    SET NOCOUNT ON;
+
+    SELECT
+        D.IdDetalleVenta,
+        D.IdProducto,
+        P.Nombre AS Producto,
+        D.Cantidad,
+        D.PrecioUnitario,
+        D.Subtotal
+
+    FROM dbo.Detalle_Venta D
+
+    INNER JOIN dbo.Producto P
+        ON P.IdProducto = D.IdProducto
+
+    INNER JOIN dbo.Venta V
+        ON V.IdVenta = D.IdVenta
+
+    INNER JOIN dbo.Usuario U
+        ON U.IdUsuario = V.IdUsuario
+
+    WHERE D.IdVenta = @IdVenta
+      AND U.IdEmpresa = @IdEmpresa
+
+    ORDER BY D.IdDetalleVenta;
+END;
+GO
+/****** Object:  StoredProcedure [dbo].[sp_Venta_Pagar]    Script Date: 30-11-2026 5:25:04 ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+
+CREATE   PROCEDURE [dbo].[sp_Venta_Pagar]
     @IdUsuario BIGINT,
     @Detalle dbo.TipoDetalleCompra READONLY
 AS
@@ -614,19 +1118,19 @@ BEGIN
 
         BEGIN TRANSACTION;
 
-
         -- =============================================
         -- VALIDAR QUE EXISTAN PRODUCTOS
         -- =============================================
+
         IF NOT EXISTS (SELECT 1 FROM @Detalle)
         BEGIN
             THROW 50001, 'La compra no contiene productos.', 1;
         END;
 
-
         -- =============================================
         -- VALIDAR CANTIDADES
         -- =============================================
+
         IF EXISTS
         (
             SELECT 1
@@ -637,38 +1141,40 @@ BEGIN
             THROW 50002, 'La cantidad debe ser mayor a cero.', 1;
         END;
 
-
         -- =============================================
         -- VALIDAR PRODUCTOS Y STOCK
         -- =============================================
+
         IF EXISTS
         (
             SELECT 1
             FROM @Detalle d
+
             LEFT JOIN dbo.Producto p
                 ON p.IdProducto = d.IdProducto
+
             WHERE p.IdProducto IS NULL
                OR p.Estado <> 'Activo'
                OR p.Stock < d.Cantidad
         )
         BEGIN
-            THROW 50003, 'Uno de los productos no existe, no está activo o no tiene stock suficiente.', 1;
+            THROW 50003, 'Uno de los productos no existe, no estÃ¡ activo o no tiene stock suficiente.', 1;
         END;
-
 
         -- =============================================
         -- TOTAL DE UNIDADES
         -- =============================================
+
         DECLARE @CantidadTotal INT;
 
         SELECT @CantidadTotal = SUM(Cantidad)
         FROM @Detalle;
 
-
         -- =============================================
         -- CALCULAR TOTAL
-        -- 3 O MÁS UNIDADES = PRECIO MAYORISTA
+        -- 3 O MÃS UNIDADES = PRECIO MAYORISTA
         -- =============================================
+
         DECLARE @Total NUMERIC(18,0);
 
         SELECT @Total =
@@ -682,13 +1188,14 @@ BEGIN
                 END
             )
         FROM @Detalle d
+
         INNER JOIN dbo.Producto p
             ON p.IdProducto = d.IdProducto;
-
 
         -- =============================================
         -- CREAR VENTA
         -- =============================================
+
         INSERT INTO dbo.Venta
         (
             FechaVenta,
@@ -706,15 +1213,14 @@ BEGIN
             @IdUsuario
         );
 
-
         DECLARE @IdVenta BIGINT;
 
         SET @IdVenta = SCOPE_IDENTITY();
 
-
         -- =============================================
         -- CREAR DETALLE DE VENTA
         -- =============================================
+
         INSERT INTO dbo.Detalle_Venta
         (
             Cantidad,
@@ -747,10 +1253,10 @@ BEGIN
         INNER JOIN dbo.Producto p
             ON p.IdProducto = d.IdProducto;
 
-
         -- =============================================
         -- DESCONTAR STOCK
         -- =============================================
+
         UPDATE p
         SET p.Stock = p.Stock - d.Cantidad
 
@@ -759,13 +1265,12 @@ BEGIN
         INNER JOIN @Detalle d
             ON d.IdProducto = p.IdProducto;
 
-
         COMMIT TRANSACTION;
-
 
         -- =============================================
         -- RESULTADO
         -- =============================================
+
         SELECT
             @IdVenta AS IdVenta,
             @Total AS Total;
@@ -780,6 +1285,5 @@ BEGIN
         THROW;
 
     END CATCH;
-
 END;
 GO

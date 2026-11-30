@@ -125,11 +125,34 @@ document.getElementById("chkMayorista").addEventListener("change", function () {
 
 document.getElementById("btnContinuar").addEventListener("click", function () {
 
-    const valorNombre = document.getElementById("nombre").value;
-    const valorEmail = document.getElementById("email").value;
+    const valorNombre = document.getElementById("nombre").value.trim();
+    const valorEmail = document.getElementById("email").value.trim();
     const valorIdEmpresa = document.getElementById("idEmpresa").value;
 
     const quiereMayorista = document.getElementById("chkMayorista").checked;
+
+
+
+
+
+    // Validar correo electrónico
+    if (!validarEmail(valorEmail)) {
+
+        alert("El correo electrónico ingresado no es válido.");
+
+        document.getElementById("email").focus();
+
+        return;
+    }
+
+    if (valorNombre === "") {
+
+        alert("Debe ingresar el nombre del usuario.");
+
+        document.getElementById("nombre").focus();
+
+        return;
+    }
 
     if (quiereMayorista) {
 
@@ -204,6 +227,9 @@ document.getElementById("btnContinuar").addEventListener("click", function () {
                     window.location.href = data.url;
                     // usuarioExiste = true;
                     // tipoCliente = "Comun";
+                }
+                else {
+                    alert(data.mensaje);
                 }
 
             });
@@ -368,4 +394,15 @@ function validarRut(rut) {
             : resultado.toString();
 
     return digito === rut.slice(-1);
+}
+
+
+
+function validarEmail(email) {
+
+    email = email.trim();
+
+    const expresion = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+    return expresion.test(email);
 }

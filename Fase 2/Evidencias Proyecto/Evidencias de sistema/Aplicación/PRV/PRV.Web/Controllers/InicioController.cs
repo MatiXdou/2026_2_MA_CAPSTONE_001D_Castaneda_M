@@ -68,6 +68,7 @@ namespace PRV.Web.Controllers
             });
         }
 
+
         [HttpPost]
         public IActionResult CrearUsuario([FromBody] Usuario usuario)
         {
@@ -83,19 +84,30 @@ namespace PRV.Web.Controllers
             usuario.Estado = true;
             usuario.IdRol = null;
 
-            _usuarioService.Crear(usuario);
-
-            return Json(new
+            try
             {
-                creado = true,
-                url = Url.Action(
-                "Index",
-                "Catalogo",
-                new { idEmpresa = usuario.IdEmpresa }
-            )
+                _usuarioService.Crear(usuario);
 
-            });
+                return Json(new
+                {
+                    creado = true,
+                    url = Url.Action(
+                        "Index",
+                        "Catalogo",
+                        new { idEmpresa = usuario.IdEmpresa }
+                    )
+                });
+            }
+            catch (Exception) //TODO falta la captura en el js para mensaje alerta
+            {
+                return Json(new
+                {
+                    creado = false,
+                    mensaje = "Rut ya se encuentra ingresado."
+                });
+            }
         }
+
 
         [HttpPost]
         public IActionResult ValidarClave([FromBody] Usuario usuario)
